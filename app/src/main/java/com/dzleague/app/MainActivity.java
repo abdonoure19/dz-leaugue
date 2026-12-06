@@ -1,33 +1,52 @@
 package com.dzleague.app;
 
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
-import com.dzleague.app.adapter.MatchAdapter;
-import com.dzleague.app.data.FakeData;
-import com.dzleague.app.model.League;
-import com.dzleague.app.model.ListItem;
-import com.dzleague.app.model.Match;
-import com.dzleague.app.model.MatchStatus;
+import com.dzleague.app.notifications.NotificationHelper;
+import com.dzleague.app.ui.calendar.CalendarFragment;
+import com.dzleague.app.ui.favorites.FavoritesFragment;
+import com.dzleague.app.ui.home.HomeFragment;
+import com.dzleague.app.ui.leagues.LeaguesFragment;
+import com.dzleague.app.ui.match.MatchFragment;
+import com.dzleague.app.ui.notifications.NotificationsFragment;
+import com.dzleague.app.ui.profile.ProfileFragment;
+import com.dzleague.app.ui.search.SearchFragment;
 import com.dzleague.app.util.UiUtils;
 
-import java.util.ArrayList;
-import java.util.List;
+/** Activité unique : en-tête, navigation inférieure et pile de fragments. */
+public class MainActivity extends AppCompatActivity {
 
-public class MainActivity extends AppCompatActivity implements MatchAdapter.Listener {
+    public static final int TAB_HOME = 0;
+    public static final int TAB_LEAGUES = 1;
+    public static final int TAB_CALENDAR = 2;
+    public static final int TAB_FAVORITES = 3;
+    public static final int TAB_PROFILE = 4;
 
-    private List<League> leagues;
-    private MatchAdapter adapter;
-    private android.widget.TextView tvLiveCount;
+    private static final String STATE_TAB = "tab";
+    private static final String PREF_ASKED_NOTIF = "asked_notification_permission";
+
+    private View[] tabs;
+    private int currentTab = TAB_HOME;
+
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,119 +54,110 @@ public class MainActivity extends AppCompatActivity implements MatchAdapter.List
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Laisse la place aux barres système (statut / navigation)
         View root = findViewById(R.id.root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
 
-        leagues = FakeData.getLeagues();
-        tvLiveCount = findViewById(R.id.tvLiveCount);
+        AppContainer app = AppContainer.get(this);
         UiUtils.pulse(findViewById(R.id.dotLogo));
         UiUtils.pulse(findViewById(R.id.dotLivePill));
-        findViewById(R.id.btnSearch).setOnClickListener(v -> showSoon());
 
-        RecyclerView recycler = findViewById(R.id.recyclerMatches);
-        recycler.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new MatchAdapter(this);
-        recycler.setAdapter(adapter);
+        View pill = findViewById(R.id.pillLive);
+        TextView liveCount = findViewById(R.id.tvLiveCount);
+        app.matches.liveCount().observe(this, count -> {
+            int n = count == null ? 0 : count;
+            liveCount.setText(getString(R.string.live_count, n));
+            pill.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+        });
+        TextView badge = findViewById(R.id.tvNotifBadge);
+        app.notifications.unreadCount().observe(this, count -> {
+            int n = count == null ? 0 : count;
+            badge.setText(n > 9 ? "9+" : String.valueOf(n));
+            badge.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+        });
+        findViewById(R.id.btnSearch).setOnClickListener(v -> open(new SearchFragment()));
+        findViewById(R.id.btnNotifications).setOnClickListener(v -> open(new NotificationsFragment()));
 
-        applyFilter(MatchAdapter.FILTER_ALL);
-        setupBottomNav();
-    }
-
-    /** Reconstruit la liste selon le filtre choisi. */
-    private void applyFilter(int filter) {
-        int[] counts = new int[5];
-        for (League league : leagues) {
-            for (Match m : league.matches) {
-                counts[MatchAdapter.FILTER_ALL]++;
-                if (m.status == MatchStatus.LIVE) counts[MatchAdapter.FILTER_LIVE]++;
-                if (League.REGION_TLEMCEN.equals(league.region)) counts[MatchAdapter.FILTER_TLEMCEN]++;
-                if (League.REGION_ORAN.equals(league.region)) counts[MatchAdapter.FILTER_ORAN]++;
-                if (League.REGION_ALGER.equals(league.region)) counts[MatchAdapter.FILTER_ALGER]++;
-            }
+        tabs = new View[]{findViewById(R.id.navHome), findViewById(R.id.navLeagues), findViewById(R.id.navCalendar),
+                findViewById(R.id.navFavorites), findViewById(R.id.navSettings)};
+        for (int i = 0; i < tabs.length; i++) {
+            final int index = i;
+            tabs[i].setOnClickListener(v -> selectTab(index));
         }
 
-        List<ListItem> items = new ArrayList<>();
-        items.add(ListItem.dates());
-        items.add(ListItem.chips());
-        for (League league : leagues) {
-            List<Match> selected = new ArrayList<>();
-            for (Match m : league.matches) {
-                if (accepts(filter, league, m)) selected.add(m);
-            }
-            if (!selected.isEmpty()) {
-                items.add(ListItem.league(league));
-                for (Match m : selected) items.add(ListItem.match(m));
-            }
-        }
-
-        adapter.setItems(items, counts, filter);
-        tvLiveCount.setText(getString(R.string.live_count, counts[MatchAdapter.FILTER_LIVE]));
-    }
-
-    private boolean accepts(int filter, League league, Match m) {
-        switch (filter) {
-            case MatchAdapter.FILTER_LIVE:
-                return m.status == MatchStatus.LIVE;
-            case MatchAdapter.FILTER_TLEMCEN:
-                return League.REGION_TLEMCEN.equals(league.region);
-            case MatchAdapter.FILTER_ORAN:
-                return League.REGION_ORAN.equals(league.region);
-            case MatchAdapter.FILTER_ALGER:
-                return League.REGION_ALGER.equals(league.region);
-            default:
-                return true;
-        }
-    }
-
-    private void setupBottomNav() {
-        final View[] tabs = {
-                findViewById(R.id.navHome),
-                findViewById(R.id.navLeagues),
-                findViewById(R.id.navCalendar),
-                findViewById(R.id.navFavorites),
-                findViewById(R.id.navSettings)
-        };
-        tabs[0].setSelected(true);
-        for (View tab : tabs) {
-            tab.setOnClickListener(v -> {
-                for (View other : tabs) other.setSelected(other == v);
-                if (v.getId() != R.id.navHome) showSoon();
-            });
-        }
-    }
-
-    private void showSoon() {
-        Toast.makeText(this, R.string.soon, Toast.LENGTH_SHORT).show();
-    }
-
-    // ---------------- MatchAdapter.Listener ----------------
-    @Override
-    public void onDaySelected(int dayIndex) {
-        // TODO : charger les matchs du jour choisi depuis une API
-    }
-
-    @Override
-    public void onFilterSelected(int filter) {
-        applyFilter(filter);
-    }
-
-    @Override
-    public void onMatchClicked(Match match) {
-        Toast.makeText(this, match.home.name + " - " + match.away.name, Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void onActionClicked(Match match, String action) {
-        if (match == null) {
-            showSoon();
+        if (savedInstanceState == null) {
+            selectTab(TAB_HOME);
+            handleIntent(getIntent());
+            askNotificationPermissionOnce();
         } else {
-            Toast.makeText(this, action + " : " + match.home.name + " - " + match.away.name,
-                    Toast.LENGTH_SHORT).show();
+            currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
+            highlightTab(currentTab);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, currentTab);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
+    }
+
+    /** Ouverture depuis une notification : détail du match concerné. */
+    private void handleIntent(Intent intent) {
+        long matchId = intent == null ? 0 : intent.getLongExtra(NotificationHelper.EXTRA_MATCH_ID, 0);
+        if (matchId != 0) open(MatchFragment.newInstance(matchId));
+    }
+
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < 33 || NotificationHelper.canPost(this)) return;
+        SharedPreferences prefs = getSharedPreferences("ui", Context.MODE_PRIVATE);
+        if (prefs.getBoolean(PREF_ASKED_NOTIF, false)) return;
+        prefs.edit().putBoolean(PREF_ASKED_NOTIF, true).apply();
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+    }
+
+    public void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && !NotificationHelper.canPost(this)) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+    }
+
+    /** Affiche un onglet : vide la pile de navigation puis affiche l'écran racine. */
+    public void selectTab(int index) {
+        currentTab = index;
+        highlightTab(index);
+        FragmentManager fm = getSupportFragmentManager();
+        fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        Fragment root;
+        switch (index) {
+            case TAB_LEAGUES: root = new LeaguesFragment(); break;
+            case TAB_CALENDAR: root = new CalendarFragment(); break;
+            case TAB_FAVORITES: root = new FavoritesFragment(); break;
+            case TAB_PROFILE: root = new ProfileFragment(); break;
+            default: root = new HomeFragment(); break;
+        }
+        fm.beginTransaction().replace(R.id.fragmentContainer, root).commit();
+    }
+
+    private void highlightTab(int index) {
+        for (int i = 0; i < tabs.length; i++) tabs[i].setSelected(i == index);
+    }
+
+    /** Ouvre un écran de détail par-dessus l'écran courant (retour possible). */
+    public void open(Fragment fragment) {
+        getSupportFragmentManager().beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out,
+                        android.R.anim.fade_in, android.R.anim.fade_out)
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit();
     }
 }

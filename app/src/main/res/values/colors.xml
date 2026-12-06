@@ -24,4 +24,9 @@
     <color name="primary_40">#6642EF83</color>
     <color name="tertiary_40">#66FFC989</color>
     <color name="crest_red">#B71C1C</color>
+    <color name="error_strong">#E53935</color>
+    <color name="card_yellow">#FFD54F</color>
+    <color name="card_red">#E53935</color>
+    <color name="tertiary_15">#26FCA416</color>
+    <color name="scrim">#B3080F16</color>
 </resources>

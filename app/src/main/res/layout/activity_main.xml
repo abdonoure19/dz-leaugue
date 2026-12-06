@@ -45,7 +45,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Dz"
+                    android:text="@string/logo_dz"
                     android:textColor="@color/white"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -53,7 +53,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="League"
+                    android:text="@string/logo_league"
                     android:textColor="@color/primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -76,6 +76,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/pillLive"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_live"
@@ -97,14 +98,48 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="1 LIVE"
+                android:text=""
                 android:textColor="@color/error"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <FrameLayout
+            android:id="@+id/btnNotifications"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_circle_button"
+            android:clickable="true"
+            android:contentDescription="@string/notifications"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_notifications"
+                android:tint="@color/on_surface_variant" />
+
+            <TextView
+                android:id="@+id/tvNotifBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="16dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_badge_count"
+                android:gravity="center"
+                android:minWidth="16dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/white"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/btnSearch"
+            android:contentDescription="@string/search"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginStart="8dp"
@@ -121,16 +156,12 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- ===== Contenu défilant ===== -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerMatches"
+    <!-- ===== Contenu : fragments ===== -->
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:overScrollMode="never"
-        android:paddingTop="12dp"
-        android:paddingBottom="16dp" />
+        android:layout_weight="1" />
 
     <!-- ===== Barre de navigation ===== -->
     <LinearLayout
