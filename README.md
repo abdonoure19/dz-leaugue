@@ -1,36 +1,71 @@
-# DzLeague — Écran d'accueil (Java / Android Studio)
+# DzLeague
 
-Application Android (Java, XML + RecyclerView) qui reproduit la maquette « DzLeague — Scores & Directs Algérie ».
+Application Android native (**Java + XML**) de gestion des ligues et championnats de
+football locaux en Algérie : ligues, championnats, équipes, joueurs, calendriers, matchs en
+direct, classements automatiques, statistiques, discipline, favoris et notifications.
+Quatre rôles : Administrateur, Organisateur, Responsable d'équipe, Supporter.
+
+> **Mode actuel : local et hors ligne.** Les données sont stockées sur l'appareil (Room /
+> SQLite). Aucun serveur n'est connecté : l'authentification est une authentification
+> **locale de démonstration** et les notifications sont **locales**. Au premier lancement,
+> un jeu de **données fictives** est chargé et signalé comme tel dans l'application.
+> La conception du backend (Django REST Framework) est décrite dans
+> [Documentation/BACKEND_DESIGN.md](Documentation/BACKEND_DESIGN.md).
+
+## Prérequis
+
+- JDK 17, Android SDK plateforme 35 (compileSdk / targetSdk 35, minSdk 26).
+- Gradle 8.9 via le wrapper (`gradlew`), Android Gradle Plugin 8.7.3.
 
 ## Lancer le projet
-1. Ouvrir **Android Studio** (version récente : Koala / Ladybug / Meerkat ou plus).
-2. `File > Open…` puis choisir le dossier **DzLeague** (celui qui contient `settings.gradle`).
-3. Attendre la fin du *Gradle Sync* (la 1re fois, Android Studio télécharge Gradle 8.9 et les dépendances : connexion internet nécessaire).
-   - Si Android Studio propose de mettre à jour le plugin Android Gradle ou le SDK, accepter.
-4. Choisir un émulateur (Device Manager) ou brancher un téléphone en mode débogage USB.
-5. Cliquer sur **Run ▶**.
 
-## Structure
+**Android Studio** : `File > Open…` → dossier `DzLeague` → accepter les licences SDK
+proposées → attendre le *Gradle Sync* → choisir un émulateur → **Run ▶**.
+
+**Ligne de commande (Windows)** :
+
+```powershell
+.\scripts\setup-android-sdk.ps1
+```
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
+
+APK de debug : `app\build\outputs\apk\debug\app-debug.apk`.
+
+Les comptes de démonstration sont affichés dans la boîte de connexion (onglet Profil).
+
+## Architecture
+
 ```
 app/src/main/java/com/dzleague/app/
-├── MainActivity.java        écran d'accueil (filtres, barre de navigation)
-├── adapter/MatchAdapter.java  RecyclerView : dates, filtres, ligues, 3 styles de cartes
-├── model/                   Match, Team, League, ListItem, MatchStatus
-├── data/FakeData.java       données de démo (à remplacer par une API / base)
-└── util/UiUtils.java        écussons, animation « live », conversions dp
-app/src/main/res/
-├── layout/                  activity_main + item_dates, item_chips, item_league,
-│                            item_match_live, item_match, item_match_stream
-├── drawable/                icônes vectorielles + fonds arrondis
-├── color/ values/           couleurs de la maquette, thème sombre
+├── MainActivity.java          activité unique : en-tête, onglets, pile de fragments
+├── DzLeagueApp.java           initialisation (canaux, données de démo, session, rappels)
+├── AppContainer.java          dépendances partagées (base, repositories, réglages)
+├── model/                     entités Room + énumérations (League, Championship, Team, Player, Match…)
+├── domain/                    règles métier en Java pur, testées (classement, calendriers,
+│                              score, discipline, statistiques, mots de passe, rôles)
+├── data/local/                AppDatabase, DAO, convertisseurs
+├── data/repository/           opérations métier avec contrôle des droits (session, compétitions,
+│                              matchs, équipes, favoris, notifications)
+├── data/demo/                 jeu de démonstration et maintenance (admin)
+├── notifications/             notifications locales, rappels de match (AlarmManager)
+├── ui/common/                 FeedFragment, FeedAdapter, FeedItem, FormDialog, formats
+├── ui/<écran>/                accueil, ligues, championnat, équipe, joueur, match,
+│                              calendrier, favoris, notifications, recherche, profil
+└── util/                      UiUtils, LiveDataUtils
+app/src/test/java/…/domain/    tests JUnit des règles métier
 ```
 
-## Fonctionnel
-- Filtres : Tous / En direct / Tlemcen / Oran / Alger (compteurs calculés).
-- Sélection du jour (visuelle pour l'instant), étoile favoris, boutons (Toast).
-- Barre de navigation inférieure (seul « Accueil » est implémenté).
+Flux : les écrans observent des `LiveData` issus de Room ; les actions passent par les
+repositories (vérification du rôle, règles métier, transaction), qui écrivent dans Room ;
+l'affichage se met à jour automatiquement.
 
-## Pistes pour la suite
-- Remplacer `FakeData` par Retrofit + une API de scores, ou Room (SQLite).
-- Ajouter les écrans Ligues, Calendrier, Favoris, Paramètres et le détail d'un match.
-- Charger de vrais logos d'équipes (Glide) à la place des initiales.
+## Documentation
+
+- [Suivi du développement](Documentation/DEVELOPMENT_PROGRESS.md) : phases, tests, état
+  de la compilation, points restants.
+- [Conception du backend](Documentation/BACKEND_DESIGN.md) : DRF, API, permissions, JWT,
+  synchronisation, notifications push (FCM).
+- `App league.odt` (dossier parent) : document de conception d'origine.

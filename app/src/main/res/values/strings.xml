@@ -286,9 +286,9 @@
     <string name="calendar_empty_hint">Aucun match ne correspond à ces critères.</string>
 
     <!-- Favoris -->
-    <string name="favorites_subtitle">Équipes, championnats et joueurs suivis</string>
+    <string name="favorites_subtitle">Équipes, ligues, championnats et matchs suivis</string>
     <string name="favorites_empty">Aucun favori</string>
-    <string name="favorites_empty_hint">Touchez l\'étoile d\'une équipe, d\'un championnat ou d\'un joueur pour le suivre.</string>
+    <string name="favorites_empty_hint">Touchez l\'étoile d\'une équipe, d\'une ligue, d\'un championnat ou d\'un match pour le suivre.</string>
     <string name="favorite_matches">Matchs de vos favoris</string>
     <string name="err_login_required">Connectez-vous pour effectuer cette action.</string>
 
