@@ -109,7 +109,7 @@ non encore utilisées : `ic_close`, `ic_edit`, `ic_photo`, `ic_rules`, `bg_tab_s
 
 ## Blocage SDK (compilation et APK)
 
-Le SDK présent (`%LOCALAPPDATA%\Android\Sdk`) ne contient que les *command-line tools*.
+Aucun SDK Android n'est installé sur la machine de développement (vérifié le 6 décembre 2026 : `%LOCALAPPDATA%\Android\Sdk` est absent ou vide). Il faut installer Android Studio ou les *command-line tools*.
 Installer la plateforme `android-35` exige d'**accepter les licences Google du SDK**, ce qui
 relève d'une décision humaine : rien n'a donc été accepté ni installé automatiquement.
 
