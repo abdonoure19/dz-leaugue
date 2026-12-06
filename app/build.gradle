@@ -27,6 +27,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig true   // BuildConfig.VERSION_NAME affiché dans le profil
+    }
+
     testOptions {
         unitTests.returnDefaultValues = true
     }
