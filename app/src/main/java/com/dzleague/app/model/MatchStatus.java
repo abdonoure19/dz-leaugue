@@ -1,9 +1,10 @@
 package com.dzleague.app.model;
 
+/** Statuts officiels d'une rencontre (conception, module C). */
 public enum MatchStatus {
-    LIVE,       // match en cours
-    UPCOMING,   // à venir
+    SCHEDULED,  // à venir
+    LIVE,       // en direct
     FINISHED,   // terminé
-    WARMUP,     // échauffement
-    STREAM      // match diffusé en streaming
+    POSTPONED,  // reporté
+    CANCELLED   // annulé
 }

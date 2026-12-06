@@ -1,21 +1,21 @@
 package com.dzleague.app.model;
 
-import androidx.annotation.ColorRes;
+import androidx.annotation.Nullable;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
-/** Équipe : nom, initiales affichées dans l'écusson et couleurs de l'écusson. */
+/** Équipe associée à une commune. */
+@Entity(tableName = "teams")
 public class Team {
-    public final String name;
-    public final String initials;
-    @ColorRes public final int textColor;
-    @ColorRes public final int strokeColor;
-    @ColorRes public final int fillColor;
-
-    public Team(String name, String initials,
-                @ColorRes int textColor, @ColorRes int strokeColor, @ColorRes int fillColor) {
-        this.name = name;
-        this.initials = initials;
-        this.textColor = textColor;
-        this.strokeColor = strokeColor;
-        this.fillColor = fillColor;
-    }
+    @PrimaryKey(autoGenerate = true) public long id;
+    public String name;
+    public String shortName;   // initiales affichées dans l'écusson
+    public String commune;
+    public String wilaya;
+    public String stadium;
+    public int foundedYear;
+    public int color;          // couleur ARGB de l'écusson
+    @Nullable public String logoUri;
+    @Nullable public Long managerUserId;
+    public long createdAt;
 }

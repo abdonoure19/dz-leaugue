@@ -1,26 +1,48 @@
 package com.dzleague.app.model;
 
-/** Un match affiché sur l'écran d'accueil. */
+import androidx.annotation.Nullable;
+import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+/** Rencontre d'un championnat. */
+@Entity(tableName = "matches",
+        foreignKeys = {
+                @ForeignKey(entity = Championship.class, parentColumns = "id",
+                        childColumns = "championshipId", onDelete = ForeignKey.CASCADE),
+                @ForeignKey(entity = Team.class, parentColumns = "id",
+                        childColumns = "homeTeamId", onDelete = ForeignKey.CASCADE),
+                @ForeignKey(entity = Team.class, parentColumns = "id",
+                        childColumns = "awayTeamId", onDelete = ForeignKey.CASCADE)},
+        indices = {@Index("championshipId"), @Index("homeTeamId"), @Index("awayTeamId"), @Index("kickoff")})
 public class Match {
-    public MatchStatus status;
-    public Team home;
-    public Team away;
+    @PrimaryKey(autoGenerate = true) public long id;
+    public long championshipId;
+    public int round;              // journée ou tour (1..n)
+    public String stage;           // ex : "Journée 3", "Groupe A", "Demi-finales"
+    @Nullable public String groupName;
+    public boolean knockout;       // match à élimination (un vainqueur est requis)
+    public long homeTeamId;
+    public long awayTeamId;
+    public long kickoff;           // epoch millis
+    public String stadium;
+    public MatchStatus status = MatchStatus.SCHEDULED;
     public int homeScore;
     public int awayScore;
+    @Nullable public Long winnerTeamId;   // vainqueur aux tirs au but (élimination directe)
+    public boolean resultValidated;
+    public long startedAt;         // heure réelle du coup d'envoi (match en direct)
+    @Nullable public String note;  // motif de report / annulation
 
-    public String time;          // ex : "16:30"
-    public String statusLabel;   // ex : "EN DIRECT • 78'", "TERMINÉ", "ÉCHAUFFEMENT • 17:00"
-    public String period;        // ex : "2e MT" (match en direct)
-    public String stadium;
+    public boolean isPlayedOrLive() {
+        return status == MatchStatus.LIVE || status == MatchStatus.FINISHED;
+    }
 
-    public String homeSub;       // ex : "1er au classement"
-    public String awaySub;
-    public String scorersHome;   // ex : "42' Benali, 68' Kaddour"
-    public String scorersAway;
-
-    public String footerLeft;    // ex : "Cote: 2.10 • 3.20 • 2.85"
-    public String footerAction;  // ex : "Compos probables"
-    public boolean actionHighlight;
-
-    public boolean starred;
+    /** Vainqueur effectif : score, sinon tirs au but. 0 si nul / non décidé. */
+    public long winnerId() {
+        if (homeScore > awayScore) return homeTeamId;
+        if (awayScore > homeScore) return awayTeamId;
+        return winnerTeamId == null ? 0 : winnerTeamId;
+    }
 }
