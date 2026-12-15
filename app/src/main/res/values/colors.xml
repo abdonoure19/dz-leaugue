@@ -29,4 +29,5 @@
     <color name="card_red">#E53935</color>
     <color name="tertiary_15">#26FCA416</color>
     <color name="scrim">#B3080F16</color>
+    <color name="ic_launcher_background">#040E17</color>
 </resources>
