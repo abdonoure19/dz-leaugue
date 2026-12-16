@@ -27,6 +27,9 @@ public interface UserDao {
     @Query("SELECT COUNT(*) FROM users")
     LiveData<Integer> observeCount();
 
+    @Query("SELECT COUNT(*) FROM users")
+    int count();
+
     @Insert
     long insert(User user);
 

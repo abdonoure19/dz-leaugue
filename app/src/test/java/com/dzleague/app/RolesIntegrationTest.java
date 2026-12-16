@@ -162,6 +162,15 @@ public class RolesIntegrationTest {
         Championship reloaded = championship(league("Ligue 1").id, CompetitionFormat.ROUND_ROBIN);
         assertEquals(240, (int) db(() -> app.db.matches().countValidated(reloaded.id)));
         tabs("apres_rechargement");
+
+        // ---------------------------------------------------------------- base vide puis redémarrage
+        login("admin", "Admin2026!", Role.ADMIN);
+        ok(cb -> DataMaintenance.startEmpty(app, cb));
+        db(() -> {
+            DzLeagueApp.prepareData(app);
+            return null;
+        });
+        assertEquals("la base reste vide", 0, (int) db(() -> app.db.leagues().count()));
     }
 
     /** Création d'un championnat, calendrier, match en direct, validation et réouverture. */
