@@ -3,8 +3,10 @@ package com.dzleague.app.ui.common;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
+import android.graphics.Rect;
 import android.text.InputType;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -246,6 +248,10 @@ public class FormDialog {
             v.setEnabled(false);
             onSubmit.submit(this);
         }));
+        // la boîte se réduit au-dessus du clavier : les boutons restent visibles
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
         dialog.show();
     }
 
@@ -257,6 +263,8 @@ public class FormDialog {
         } else {
             errorView.setText(error);
             errorView.setVisibility(View.VISIBLE);
+            errorView.post(() -> errorView.requestRectangleOnScreen(
+                    new Rect(0, 0, errorView.getWidth(), errorView.getHeight())));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
         }
     }
