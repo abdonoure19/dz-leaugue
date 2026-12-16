@@ -9,9 +9,9 @@ Dernière mise à jour : 6 décembre 2026.
 | Élément | État |
 |---|---|
 | Phases 1 à 12 | Terminées côté code et documentation (détails ci-dessous) |
-| Compilation Android (Gradle / aapt / Room) | **Non exécutée** : SDK Android sans plateforme ni licences acceptées (voir « Blocage SDK ») |
-| APK debug | **Non produit** pour la même raison |
-| Tests unitaires du domaine (JUnit 4) | **27 tests, tous réussis** (exécutés avec javac + JUnitCore) |
+| Compilation Android (Gradle / aapt / Room) | **Réussie** (16 décembre 2026) |
+| APK debug | **Produit** (version 0.3.0), installé et testé sur un téléphone Android 13 |
+| Tests (JUnit 4 + Robolectric) | **29 tests, tous réussis** : règles, classement officiel 2025-2026, parcours de tous les rôles |
 | Vérification syntaxique Java (javac sur les 102 fichiers) | Aucune erreur de syntaxe ; erreurs restantes uniquement dues à l'absence d'android.jar / AndroidX |
 | Références de ressources (`R.*`, `@type/…`) | Toutes résolues (script de contrôle) ; aucune chaîne orpheline |
 | Serveur | **Aucun.** Données locales Room ; conception DRF documentée dans `BACKEND_DESIGN.md` |
@@ -81,7 +81,7 @@ préparation FCM.
 ### Phase 12 : tests, vérifications, documentation
 - Tests JUnit (`app/src/test/java/com/dzleague/app/domain/`) :
   `StandingsCalculatorTest`, `FixtureGeneratorTest`, `MatchRulesTest`,
-  `SecurityRulesTest` (27 tests réussis).
+  `SecurityRulesTest` (27 tests), `RealSeasonTest` (classement officiel), `RolesIntegrationTest` (tous les rôles).
 - Contrôle des références de ressources et passage javac (voir tableau).
 - Script `scripts/setup-android-sdk.ps1`, README mis à jour, ce document.
 
@@ -107,30 +107,17 @@ Drawables du prototype non utilisés mais conservés (aucune raison de les suppr
 `bg_button_filled`, `bg_vs_pill`, `bg_vs_tertiary`, `dot_live_selector`. Icônes ajoutées
 non encore utilisées : `ic_close`, `ic_edit`, `ic_photo`, `ic_rules`, `bg_tab_segment`.
 
-## Blocage SDK (compilation et APK)
+## Compilation
 
-Aucun SDK Android n'est installé sur la machine de développement (vérifié le 6 décembre 2026 : `%LOCALAPPDATA%\Android\Sdk` est absent ou vide). Il faut installer Android Studio ou les *command-line tools*.
-Installer la plateforme `android-35` exige d'**accepter les licences Google du SDK**, ce qui
-relève d'une décision humaine : rien n'a donc été accepté ni installé automatiquement.
-
-Pour débloquer (au choix) :
-
-1. **Android Studio** : ouvrir le dossier `DzLeague`, accepter les licences proposées,
-   laisser le *Gradle Sync* se terminer, puis **Run ▶**.
-2. **Ligne de commande** :
-   ```powershell
-   .\scripts\setup-android-sdk.ps1
-   .\gradlew.bat testDebugUnitTest assembleDebug
-   ```
-   APK attendu : `app\build\outputs\apk\debug\app-debug.apk`.
+Le blocage du SDK est levé : `gradlew assembleDebug` et `gradlew testDebugUnitTest` réussissent.
+APK : `app\build\outputs\apk\debug\app-debug.apk`.
 
 ## Points restant à vérifier ou à faire
 
-1. **Première compilation réelle** : la génération Room (annotationProcessor), aapt et
-   l'interface n'ont jamais été exécutés ; quelques corrections mineures sont possibles au
-   premier `assembleDebug` (requêtes SQL des DAO vérifiées par Room à la compilation).
-2. Test manuel complet sur émulateur (parcours de chaque rôle, rotation d'écran, Android 13+
-   pour la permission de notification).
+1. Compilation : faite le 16 décembre 2026 (requêtes Room vérifiées).
+2. Test manuel : connexion des 7 comptes vérifiée sur téléphone Android 13. Restent à essayer
+   à la main : rotation d'écran, réception d'un rappel, et les actions de modification (elles
+   sont testées automatiquement par `RolesIntegrationTest`).
 3. Tests instrumentés Room (`androidTest`) : dépendances ajoutées, tests à écrire.
 4. Backend DRF à implémenter selon `BACKEND_DESIGN.md`, puis Retrofit + synchronisation.
 5. Push FCM (aujourd'hui seulement des notifications locales).

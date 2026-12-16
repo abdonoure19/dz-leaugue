@@ -64,7 +64,7 @@
     <string name="home_empty_day_hint">Choisissez un autre jour ou consultez le calendrier complet.</string>
     <string name="home_empty_filter">Aucun match ne correspond à ce filtre</string>
     <string name="open_calendar">Ouvrir le calendrier</string>
-    <string name="demo_banner">Données de démonstration locales : les ligues, équipes et matchs affichés sont fictifs.</string>
+    <string name="demo_banner">Ligue 1 et Coupe d\'Algérie 2025-2026 : résultats réels (source RSSSF). Les autres ligues, équipes, joueurs et matchs sont fictifs.</string>
     <string name="browse_leagues">Parcourir les ligues</string>
 
     <!-- Statuts et badges -->
@@ -315,6 +315,10 @@
     <string name="notif_champion_title">%1$s : champion désigné</string>
     <string name="notif_champion_body">%1$s remporte la compétition.</string>
     <string name="notif_next_round_title">Tour suivant : %1$s</string>
+    <string name="stadium_unknown">Stade non renseigné</string>
+    <string name="real_source">Résultats réels de la saison 2025-2026. Source : RSSSF (Michel Menard), vérifiés avec Wikipédia. Le compte organisateur est un compte de démonstration, sans lien avec la LFP.</string>
+    <string name="real_rules_ligue1">Saison terminée : 16 clubs, 240 matchs, résultats réels.\nVictoire : 3 pts, nul : 1 pt, défaite : 0 pt.\n\nMeilleurs buteurs de la saison :\nAymen Mahious (JS Kabylie) : 14\nMohamed Ramdaoui (Paradou AC) : 10\nMohamed Saliou Bangoura (MC Alger) : 9\nMerouane Zerrouki (ES Sétif) : 9\nFranck Etouga (USM Khenchela) : 9\nKhayreddine Merzougui (MB Rouissat) : 9\n\nSource : RSSSF (Michel Menard), rsssf.org, vérifiée avec Wikipédia.\nLe stade affiché est le stade habituel du club qui reçoit. Les heures, les effectifs et les buteurs de chaque match ne sont pas renseignés.</string>
+    <string name="real_rules_cup">Résultats réels, des huitièmes de finale à la finale.\nSource : RSSSF (Michel Menard), rsssf.org.</string>
     <string name="demo_notif_title">Bienvenue sur DzLeague</string>
     <string name="demo_notif_body">L\'application fonctionne en mode local avec des données de démonstration.</string>
 
@@ -333,7 +337,7 @@
     <string name="profile_edit">Modifier le nom</string>
     <string name="password_change">Changer le mot de passe</string>
     <string name="local_auth_note">Authentification locale de démonstration : les comptes sont stockés uniquement sur cet appareil (mot de passe haché PBKDF2). Ce n\'est pas une authentification serveur sécurisée.</string>
-    <string name="demo_accounts">Comptes de démonstration : admin (Admin2026!), orga.tlemcen et orga.oran (Orga2026!), resp.irbm (Resp2026!), supporter (Supp2026!).</string>
+    <string name="demo_accounts">Comptes de démonstration : admin (Admin2026!), orga.ligue1, orga.tlemcen et orga.oran (Orga2026!), resp.mca et resp.irbm (Resp2026!), supporter (Supp2026!).</string>
     <string name="register_note">Seuls les rôles Supporter et Responsable d\'équipe peuvent être choisis à l\'inscription. Les organisateurs sont désignés par l\'administrateur.</string>
     <string name="role_admin">Administrateur</string>
     <string name="role_organizer">Organisateur</string>

@@ -292,7 +292,8 @@ public class FeedAdapter extends RecyclerView.Adapter<FeedAdapter.Holder> {
             }
             boolean today = Fmt.sameDay(m.kickoff, System.currentTimeMillis());
             time.setVisibility(View.VISIBLE);
-            time.setText(today ? Fmt.time(m.kickoff) : Fmt.day(m.kickoff) + " • " + Fmt.time(m.kickoff));
+            time.setText(!Fmt.hasTime(m.kickoff) ? Fmt.date(m.kickoff)
+                    : today ? Fmt.time(m.kickoff) : Fmt.day(m.kickoff) + " • " + Fmt.time(m.kickoff));
             time.setTextColor(upcoming ? white : variant);
             time.setTypeface(Typeface.DEFAULT, upcoming ? Typeface.BOLD : Typeface.NORMAL);
             stadium.setText(m.stadium);
@@ -706,7 +707,7 @@ public class FeedAdapter extends RecyclerView.Adapter<FeedAdapter.Holder> {
                 score.setText(c.getString(R.string.vs));
                 score.setTextSize(22);
             }
-            when.setText(Fmt.longDay(m.kickoff) + " • " + Fmt.time(m.kickoff));
+            when.setText(Fmt.longDay(m.kickoff) + (Fmt.hasTime(m.kickoff) ? " • " + Fmt.time(m.kickoff) : ""));
             stadium.setText(m.stadium);
             text(note, m.note);
             click(homeBlock, item.onHome);

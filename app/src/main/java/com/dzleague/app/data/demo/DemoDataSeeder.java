@@ -34,14 +34,17 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * JEU DE DONNÉES DE DÉMONSTRATION (fictif). Les équipes, joueurs, scores et comptes ci-dessous
- * sont inventés pour présenter l'application ; l'interface affiche un bandeau « Données de démo ».
+ * JEU DE DONNÉES DE DÉMONSTRATION. La Ligue 1 et la Coupe d'Algérie 2025-2026 sont réelles
+ * ({@link RealSeasonSeeder}) ; les équipes, joueurs, scores et comptes ci-dessous sont FICTIFS,
+ * inventés pour présenter l'application ; l'interface affiche un bandeau « Données de démo ».
  * Les dates sont calculées par rapport au jour du premier lancement.
  *
  * Comptes de démonstration (mots de passe locaux, à ne jamais réutiliser ailleurs) :
  *   admin / Admin2026!          administrateur général
  *   orga.tlemcen / Orga2026!    organisateur de la ligue de Tlemcen
  *   orga.oran / Orga2026!       organisateur de la ligue d'Oran
+ *   orga.ligue1 / Orga2026!     organisateur de la Ligue 1 (résultats réels)
+ *   resp.mca / Resp2026!        responsable du MC Alger
  *   resp.irbm / Resp2026!       responsable de l'équipe IRB Maghnia
  *   supporter / Supp2026!       supporter
  */
@@ -80,6 +83,7 @@ public final class DemoDataSeeder {
     public void seed() {
         db.runInTransaction(this::seedAll);
         app.settings.setDemoDataLoaded(true);
+        app.settings.setRealSeasonLoaded(true);
         app.notifications.publish(NotificationType.INFO, app.context.getString(R.string.demo_notif_title),
                 app.context.getString(R.string.demo_notif_body), null);
     }
@@ -154,6 +158,33 @@ public final class DemoDataSeeder {
         c4.registrationOpen = true;
         db.championships().update(c4);
         for (int i = 1; i < 5; i++) register(c4, tTeams.get(i), i == 4 ? RegistrationStatus.PENDING : RegistrationStatus.APPROVED, null);
+
+        addRealSeason();
+    }
+
+    /**
+     * Ajoute la Ligue 1 et la Coupe d'Algérie 2025-2026 (résultats réels) avec leurs comptes.
+     * Utilisé aussi lors d'une mise à jour de l'application : rien n'est effacé.
+     */
+    private void addRealSeason() {
+        User organizer = userIfAbsent("orga.ligue1", "Organisateur Ligue 1", Role.ORGANIZER, "Orga2026!");
+        RealSeasonSeeder real = new RealSeasonSeeder(app);
+        real.seed(organizer.role == Role.ORGANIZER ? organizer.id : null);
+        if (db.users().findByUsername("resp.mca") != null) return;
+        Team mca = real.team("MCA");
+        mca.managerUserId = user("resp.mca", "Responsable MC Alger", Role.TEAM_MANAGER, "Resp2026!", mca.id).id;
+        db.teams().update(mca);
+    }
+
+    /** Thread disque. Base de démonstration créée par une ancienne version : ajoute les résultats réels. */
+    public void upgrade() {
+        db.runInTransaction(this::addRealSeason);
+        app.settings.setRealSeasonLoaded(true);
+    }
+
+    private User userIfAbsent(String username, String name, Role role, String password) {
+        User existing = db.users().findByUsername(username);
+        return existing != null ? existing : user(username, name, role, password, null);
     }
 
     // ------------------------------------------------------------------ formats

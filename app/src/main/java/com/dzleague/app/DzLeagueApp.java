@@ -16,6 +16,8 @@ public class DzLeagueApp extends Application {
             // Premier lancement : base vide -> jeu de démonstration (clairement signalé dans l'UI)
             if (container.db.leagues().count() == 0 && !container.settings.demoDataLoaded()) {
                 new DemoDataSeeder(container).seed();
+            } else if (container.settings.demoDataLoaded() && !container.settings.realSeasonLoaded()) {
+                new DemoDataSeeder(container).upgrade();
             }
             container.session.restore();
             container.reminders.rescheduleAllSync();

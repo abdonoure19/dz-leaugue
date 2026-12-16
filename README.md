@@ -69,3 +69,21 @@ l'affichage se met à jour automatiquement.
 - [Conception du backend](Documentation/BACKEND_DESIGN.md) : DRF, API, permissions, JWT,
   synchronisation, notifications push (FCM).
 - `App league.odt` (dossier parent) : document de conception d'origine.
+
+## Données et comptes
+
+- **Résultats réels** : Ligue 1 (240 matchs) et Coupe d'Algérie (des huitièmes à la finale) 2025-2026.
+  Source : [RSSSF, Michel Menard](https://www.rsssf.org/tablesa/alg2026.html), vérifiée avec
+  [Wikipédia](https://en.wikipedia.org/wiki/2025%E2%80%9326_Algerian_Ligue_Professionnelle_1).
+  Un test vérifie que le classement calculé est le classement final officiel.
+- **Données fictives** : les ligues de Tlemcen, Oran et Alger (équipes, joueurs, scores), pour montrer
+  le direct, les joueurs et les inscriptions.
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Administrateur | `admin` | `Admin2026!` |
+| Organisateur | `orga.ligue1`, `orga.tlemcen`, `orga.oran` | `Orga2026!` |
+| Responsable d'équipe | `resp.mca`, `resp.irbm` | `Resp2026!` |
+| Supporter | `supporter` | `Supp2026!` |
+
+Comptes locaux de démonstration. Les données restent sur chaque téléphone : il n'y a pas de serveur.

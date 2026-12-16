@@ -23,6 +23,11 @@ public final class Fmt {
         return new SimpleDateFormat("d MMM yyyy", FR).format(new Date(millis));
     }
 
+    /** Vrai si l'heure est connue (00:00 = heure non renseignée dans la source). */
+    public static boolean hasTime(long millis) {
+        return millis != startOfDay(millis);
+    }
+
     public static String dayTime(long millis) {
         return new SimpleDateFormat("EEE d MMM • HH:mm", FR).format(new Date(millis));
     }
