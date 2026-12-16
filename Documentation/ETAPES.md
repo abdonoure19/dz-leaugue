@@ -1,17 +1,30 @@
 # DzLeague : les 5 étapes
 
-L'application de base est dans `main`. Le projet se termine en 5 étapes, dans l'ordre A, B, C, D, E.
-Chaque membre ajoute une fonction à l'application, sur sa branche, avec son propre compte GitHub.
+Le projet est découpé en 5 étapes qui se suivent : A, B, C, D, E. Chaque branche contient le code de
+son étape **et celui des étapes précédentes**. Chaque étape compile et se lance seule.
+La branche de l'étape E contient l'application complète, comme `main`.
 
-| Étape | Membre | Partie | Fonction à ajouter | Branche |
+Le code de base a été écrit avant ce découpage. Chaque membre étudie son étape, puis ajoute
+lui-même une fonction qui manque encore.
+
+| Étape | Membre | Contenu de l'étape | Fonction à ajouter | Branche |
 |---|---|---|---|---|
-| A | Benmostefa Abdennour | Comptes, rôles, favoris, notifications | Changement de responsable d'équipe | `etape-a-benmostefa` |
-| B | Ougherb Mohammed | Ligues, championnats, inscriptions | Rapport de championnat à partager | `etape-b-ougherb` |
-| C | Matallah Abdessamad | Équipes, joueurs, base de données | Suppression d'équipe protégée | `etape-c-matallah` |
-| D | Kara Slimane Rayan | Matchs, direct, calendrier | Conflit de stade | `etape-d-kara-slimane` |
-| E | Ichou Omar | Classement, statistiques, discipline | Statistiques par organisateur | `etape-e-ichou` |
+| A | Benmostefa Abdennour | Base du projet : navigation, base de données, comptes, rôles, favoris, notifications | Changement de responsable d'équipe | `etape-a-benmostefa` |
+| B | Ougherb Mohammed | Ligues, championnats, inscriptions, création du calendrier | Rapport de championnat à partager | `etape-b-ougherb` |
+| C | Matallah Abdessamad | Équipes, joueurs, recherche, saison réelle 2025-2026 | Suppression d'équipe protégée | `etape-c-matallah` |
+| D | Kara Slimane Rayan | Matchs, direct, événements, validation, écran Calendrier | Conflit de stade | `etape-d-kara-slimane` |
+| E | Ichou Omar | Accueil, classement, statistiques, discipline, ligues de démonstration | Statistiques par organisateur | `etape-e-ichou` |
 
-Chemins : à partir de `app/src/main/java/com/dzleague/app/`.
+Un écran qui n'est pas encore là affiche « Disponible à l'étape X ». Quelques classes ont une version
+provisoire, remplacée par la version complète à l'étape indiquée dans leur commentaire.
+
+Voir ce qu'une étape apporte, par exemple l'étape B :
+https://github.com/abdonoure19/dz-leaugue/compare/etape-a-benmostefa...etape-b-ougherb
+
+# Les fonctions à ajouter
+
+Chemins : à partir de `app/src/main/java/com/dzleague/app/`. Les vérifications se font sur l'application
+complète (étape E), car les premières étapes n'ont pas encore d'équipes ni de matchs.
 
 ## Étape A : changement de responsable
 
@@ -65,11 +78,11 @@ git config user.name "Nom Prénom"
 git config user.email "adresse-du-compte-github"
 ```
 
-Quand l'étape précédente est fusionnée dans `main` (exemple pour l'étape B) :
+Aller sur sa branche, puis récupérer le travail de l'étape précédente (exemple pour l'étape B) :
 
 ```powershell
 git switch etape-b-ougherb
-git pull origin main
+git pull --no-rebase --no-edit origin etape-a-benmostefa
 ```
 
 Coder, puis vérifier que tout compile et que les tests passent :
@@ -86,6 +99,8 @@ git commit -m "feat: rapport de championnat"
 git push
 ```
 
-Enfin, sur GitHub : **Compare & pull request** vers `main`, puis **Merge**. Le membre suivant peut commencer.
+Le membre suivant fait la même chose avec la branche précédente : B récupère A, C récupère B,
+D récupère C, E récupère D. L'étape A n'a rien à récupérer.
 
-Après l'étape E, `main` contient le projet complet.
+Quand l'étape E est poussée, ouvrir sur GitHub une **pull request** de `etape-e-ichou` vers `main`,
+puis **Merge**. Ne pas fusionner les étapes A à D dans `main` : elles sont incomplètes.
